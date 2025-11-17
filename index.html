@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Auriv - Trang Chủ</title>
+  <link rel="stylesheet" href="style.css" />
+  <!-- Use site favicon (replace with your preferred image). Embedded placeholder data URI used so icon shows immediately. -->
+  <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABWElEQVR4Xu3WMQ0AAAjDMO5fNNSGgk3ZQkW0b2pQwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH4Gx0AAFs5UjsAAAAASUVORK5CYII=">
+  <style>
+    :root{
+      --bg:#ffffff; --text:#111827; --muted:#666; --accent:#0366d6; --card:#fafafa; --border:#ddd;
+    }
+    .dark{ --bg:#071014; --text:#e6eef6; --muted:#9aa4b2; --accent:#58a6ff; --card:#0f1720; --border:#1f2a37 }
+  body{background:var(--bg);color:var(--text);font-family: system-ui, -apple-system, Arial; max-width:900px;margin:20px auto;padding:0 16px}
+  header{display:flex;align-items:center;gap:12px}
+  form{margin:16px 0;padding:12px;border:1px solid var(--border);border-radius:8px}
+    .post{border:1px solid var(--border);background:var(--card);padding:8px;margin:8px 0;border-radius:6px}
+    .post img{max-width:360px;display:block;margin-top:8px}
+    .posts{margin-top:18px}
+    .meta{color:var(--muted);font-size:13px}
+    #status{font-size:14px}
+  .site-title{ text-align:center; font-weight:700; margin:12px 0 18px 0; color:var(--text); font-family: 'Segoe UI', Roboto, system-ui, -apple-system; font-size: clamp(28px, 6vw, 64px); letter-spacing: 0.5px }
+    .site-title .site-link{ display:inline-flex; align-items:center; gap:10px; text-decoration:none; color:inherit }
+    .site-title .logo{ width:1.1em; height:1.1em; display:inline-block; flex:0 0 auto }
+    @media (max-width:480px){ .site-title{ margin:10px 0 12px 0; font-size: clamp(24px, 10vw, 40px) } }
+  </style>
+  <!-- Big centered site title (clickable, with small logo) -->
+  <div style="display:flex;align-items:center;justify-content:center;gap:12px;flex-direction:column">
+    <div class="site-title">
+  <a class="site-link" href="/" title="Auriv - Home">
+      <!-- small circular logo (inline SVG) -->
+      <span class="logo" aria-hidden="true">
+        <svg viewBox="0 0 64 64" width="64" height="64" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" focusable="false">
+          <defs>
+            <linearGradient id="g" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#ff8a00"/><stop offset="1" stop-color="#e52e71"/></linearGradient>
+            <clipPath id="cp"><circle cx="32" cy="32" r="28"/></clipPath>
+          </defs>
+          <circle cx="32" cy="32" r="30" fill="url(#g)" />
+          <!-- Embedded logo image (data URI) so it displays even if /favicon.png isn't present. Replace the href if you want a different image. -->
+          <image xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABWElEQVR4Xu3WMQ0AAAjDMO5fNNSGgk3ZQkW0b2pQwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH4Gx0AAFs5UjsAAAAASUVORK5CYII=" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABWElEQVR4Xu3WMQ0AAAjDMO5fNNSGgk3ZQkW0b2pQwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH4Gx0AAFs5UjsAAAAASUVORK5CYII=" x="6" y="6" width="52" height="52" clip-path="url(#cp)" preserveAspectRatio="xMidYMid slice" />
+        </svg>
+      </span>
+  <span id="siteTitleText">Auriv</span>
+      </a>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <label style="font-size:13px;color:var(--muted);">
+        <span data-i18n="label_theme">Theme</span>:
+        <select id="themeSelect" style="margin-left:6px">
+          <option value="system">System</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+      </label>
+      <label style="font-size:13px;color:var(--muted);">
+        <span data-i18n="label_lang">Lang</span>:
+        <select id="langSelect" style="margin-left:6px">
+          <option value="vi">Tiếng Việt</option>
+          <option value="en">English</option>
+        </select>
+      </label>
+    </div>
+  </div>
+  <div style="text-align:center;margin-top:6px;color:var(--muted);font-size:13px">
+    <span id="memberCount">Members: —</span>
+  </div>
+
+  <!-- Welcome banner: prefer /welcome.png (user-supplied). Falls back to embedded placeholder. -->
+  <div style="text-align:center;margin-top:12px">
+    <img id="welcomeBanner" alt="Welcome to Auriv" style="max-width:220px;width:48%;border-radius:12px;border:1px solid var(--border);box-shadow:0 4px 14px rgba(0,0,0,0.06)" src="/welcome.png" onerror="(function(img){ img.onerror=null; img.src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIwAAACMCAYAAAB5fY51AAAACXBIWXMAAAsTAAALEwEAmpwYAAABl0lEQVR4nO3ZQQ2CMBRF0Vv//6y2pIgzQ0dJ5uH3t7kEZqkUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD8P7b7X0a2f9W9r23m/7fvb3t7c7t6+f7r1Xb2b2W9m9lvZvZb2b2W9m9lvZvZb2b2W9m9lvZvZb2b2W9m9lvZvZb2b2W9m9lvZvZb2b2W9m9lvZvZb2b2W9m9lvZvZb2b2W9m9lvZvZb2b2W9m9lvZr6mZcVg8z6elv/OeFq7s3wAAACwX0m6QAAAABJRU5ErkJggg=='; })(this)" />
+  </div>
+
+  <!-- Onboarding quiz modal (first-visit) -->
+  <div id="quizModal" aria-hidden="true" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);align-items:center;justify-content:center;z-index:9999">
+    <div role="dialog" aria-modal="true" aria-labelledby="quizTitle" style="background:#fff;max-width:520px;width:92%;padding:18px;border-radius:8px;margin:auto;box-shadow:0 6px 24px rgba(0,0,0,0.2)">
+  <h2 id="quizTitle" style="margin-top:0;font-size:20px" data-i18n="quiz_title">Trả lời câu hỏi để tiếp tục</h2>
+  <p style="margin:8px 0 14px" data-i18n="quiz_q">Hoàng Sa và Trường Sa là của ai?</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+  <button id="quizOpt1" style="flex:1;padding:10px;border-radius:6px;border:1px solid #2b8cff;background:#2b8cff;color:#fff;font-weight:600" data-i18n="quiz_opt1">Việt Nam</button>
+  <button id="quizOpt2" style="flex:1;padding:10px;border-radius:6px;border:1px solid #ddd;background:#fff;color:#333" data-i18n="quiz_opt2">Trung Cộng</button>
+      </div>
+      <p id="quizMsg" style="color:#b00;margin-top:12px;min-height:20px"></p>
+      <div style="display:flex;justify-content:space-between;margin-top:12px">
+  <a id="learnMore" href="https://vi.wikipedia.org/wiki/Qu%E1%BA%A7n_%C4%91%E1%BB%8B_Ho%C3%A0ng_Sa" target="_blank" rel="noopener" style="color:#0366d6" data-i18n="quiz_learn">Tìm hiểu thêm</a>
+  <button id="quizClose" style="background:transparent;border:0;color:#666;text-decoration:underline;cursor:pointer" data-i18n="quiz_close">Đóng (không được phép)</button>
+      </div>
+    </div>
+  </div>
+
+  <section style="display:flex;gap:18px;align-items:flex-start">
+    <aside style="flex:0 0 280px">
+  <div style="border:1px solid var(--border);padding:12px;border-radius:8px;background:var(--card)">
+  <h3 data-i18n="sidebar_header">Bảng Đăng</h3>
+        <div id="sidebar-list">
+            <!-- User will provide items to populate this box -->
+            <p style="color:var(--muted)">(Bình luận và đăng ở đây)</p>
+            <!-- saved profile preview removed -->
+        </div>
+        <hr />
+          <div style="margin-top:8px">
+          <form id="postForm">
+            <div>
+              <!-- Posts are server-anonymous; keep a hidden name field for compatibility -->
+              <input type="hidden" name="name" value="Anonymous" />
+              <div style="font-size:12px;color:var(--muted);margin-top:6px" data-i18n="post_anonymous_note">Lưu ý: Khi đăng bài, tên sẽ được ẩn danh.</div>
+            </div>
+            <div style="margin-top:8px">
+              <label data-i18n="label_comment">Bình luận</label><br />
+              <textarea name="comment" rows="3" style="width:100%" placeholder="" data-i18n-placeholder="placeholder_comment"></textarea>
+            </div>
+            <div style="margin-top:8px">
+              <label><span data-i18n="label_image">Ảnh</span>: <input type="file" name="image" accept="image/*" /></label>
+            </div>
+            <div style="margin-top:8px">
+              <label><span data-i18n="label_video">Video (30 phút, tối đa 4GB)</span>: <input type="file" name="video" accept="video/*" /></label>
+            </div>
+            <div style="margin-top:6px;font-size:12px;color:var(--muted)">Note: Uploaded videos are automatically removed after 30 minutes. Max file size: 4GB.</div>
+            <div style="margin-top:8px">
+              <label><span data-i18n="label_topic">Chủ đề</span>:
+                <select name="topic" id="topicSelect"></select>
+              </label>
+            </div>
+            <div style="margin-top:8px">
+              <button type="submit"><span data-i18n="btn_post">Đăng</span></button>
+              <button type="button" id="refreshBtn"><span data-i18n="btn_refresh">Làm mới</span></button>
+            </div>
+          </form>
+        </div>
+        <!-- Profile and DM sections removed -->
+      </div>
+    </aside>
+
+    <main style="flex:1">
+      <!-- status area (server offline / saved locally messages) -->
+      <div id="status" aria-live="polite" role="status" style="margin-bottom:8px;color:#333;font-size:14px"></div>
+      <div class="posts" id="posts"></div>
+    </main>
+  </section>
+
+  <footer style="max-width:900px;margin:24px auto;color:var(--muted);font-size:13px">
+  <p><span data-i18n="footer_official">Official site</span>: <a href="https://www.auriv.org" target="_blank" rel="noopener">https://www.auriv.org</a></p>
+  </footer>
+
+  <script>
+    // Hardened client startup: wait for DOM ready, guard element access, make showStatus resilient.
+    document.addEventListener('DOMContentLoaded', () => {
+      // Client script: topics, fetch posts, submit posts, and local/offline fallback
+  const TOPICS = ['Chatroom','Wibu','Âm Nhạc','Phim Hay','Lịch Sử','Báo','Đồ Ăn','Trò Chơi','Arts','Homework'];
+    let activeTopic = TOPICS[0]; // default to first topic (Chatroom)
+
+      // Theme & language keys
+  const THEME_KEY = 'auriv_theme_v1';
+  const LANG_KEY = 'auriv_lang_v1';
+
+      // Simple translations map for UI strings used by JS (expandable)
+      const translations = {
+        vi: {
+          page_title: 'Auriv - Trang Chủ',
+          quiz_title: 'Trả lời câu hỏi để tiếp tục',
+          quiz_q: 'Hoàng Sa và Trường Sa là của ai?',
+          quiz_opt1: 'Việt Nam',
+          quiz_opt2: 'Trung Cộng',
+          quiz_learn: 'Tìm hiểu thêm',
+          quiz_close: 'Đóng (không được phép)',
+          quiz_wrong: 'Sai — câu trả lời chưa chính xác. Vui lòng thử lại hoặc đọc thêm.',
+          quiz_must_answer: 'Bạn cần trả lời câu hỏi để tiếp tục. Chọn "Việt Nam" để tiếp tục.',
+          quiz_welcome: 'Chào mừng — bạn đã vượt qua câu hỏi!',
+          server_offline: 'Server không khả dụng — đang dùng bài viết cục bộ',
+          saved_local: 'Đã lưu cục bộ (offline)',
+          theme_system: 'Hệ thống',
+          theme_light: 'Sáng',
+          theme_dark: 'Tối',
+          profile_saved_server: 'Trang cá nhân đã lưu trên máy chủ',
+          profile_saved_local: 'Trang cá nhân đã lưu cục bộ',
+          profile_cleared: 'Trang cá nhân đã xóa',
+          label_theme: 'Theme',
+          label_lang: 'Ngôn ngữ',
+          sidebar_header: 'Bảng Đăng',
+          label_name: 'Họ tên',
+          placeholder_name: 'Ẩn Danh',
+          label_comment: 'Bình luận',
+          placeholder_comment: 'Nội dung',
+          label_image: 'Ảnh',
+          label_video: 'Video',
+          reply: 'Trả lời',
+          reply_placeholder: 'Viết trả lời...',
+          label_video: 'Video',
+          label_topic: 'Chủ đề',
+          topic_select_placeholder: '-- Chọn chủ đề --',
+          topics: ['Phòng Trò Chuyện','Wibu','Âm Nhạc','Phim Hay','Lịch Sử','Báo','Đồ Ăn','Trò Chơi','Nghệ Thuật','Bài Tập'],
+          btn_post: 'Đăng',
+          btn_refresh: 'Làm mới',
+          profile_title: 'Trang Cá Nhân',
+          profile_mode: 'Chế độ',
+          profile_mode_markdown: 'Markdown',
+          profile_mode_html: 'HTML (script bị vô hiệu)',
+          profile_placeholder: 'Viết bio ở đây. Markdown hoặc HTML (script sẽ bị vô hiệu).',
+          label_avatar: 'Avatar',
+          btn_save: 'Lưu',
+          btn_preview: 'Xem trước',
+          btn_clear: 'Xóa',
+          post_anonymous_note: 'Lưu ý: Khi đăng bài, tên sẽ được ẩn danh.',
+          dm_title: 'Tin Nhắn Riêng (DM)',
+          dm_from_label: 'From (your username):',
+          dm_to_label: 'To (recipient username):',
+          dm_message_label: 'Message',
+          dm_attach_label: 'Attachment',
+          dm_send_btn: 'Gửi',
+          dm_clear_btn: 'Xóa',
+          dm_inbox_title: 'Hộp thư',
+          dm_inbox_placeholder: 'Nhập tên người nhận/khách để xem hộp thư',
+          dm_inbox_fetch: 'Xem',
+          dm_placeholder_from: 'Tên của bạn',
+          dm_placeholder_to: 'Tên người nhận',
+          dm_placeholder_message: 'Nội dung tin nhắn',
+          dm_sent_ok: 'Tin nhắn đã gửi',
+          dm_send_failed: 'Không thể gửi tin nhắn',
+          footer_official: 'Official site'
+        },
+        en: {
+          page_title: 'Auriv - Home',
+          quiz_title: 'Answer to continue',
+          quiz_q: 'Who do the Paracel (Hoang Sa) and Spratly (Truong Sa) islands belong to?',
+          quiz_opt1: 'Vietnam',
+          quiz_opt2: 'China',
+          quiz_learn: 'Learn more',
+          quiz_close: 'Close (not allowed)',
+          quiz_wrong: 'Wrong — that answer is not correct. Please try again or read more.',
+          quiz_must_answer: 'You need to answer the question to continue. Choose "Vietnam" to proceed.',
+          quiz_welcome: 'Welcome — you passed the question!',
+          server_offline: 'Server unavailable — using local sheets only',
+          saved_local: 'Saved locally (offline)',
+          theme_system: 'System',
+          theme_light: 'Light',
+          theme_dark: 'Dark',
+          profile_saved_server: 'Profile saved on server',
+          profile_saved_local: 'Profile saved locally',
+          profile_cleared: 'Profile cleared',
+          label_theme: 'Theme',
+          label_lang: 'Language',
+          sidebar_header: 'Sheets',
+          label_name: 'Name',
+          placeholder_name: 'Anonymous',
+          label_comment: 'Comment',
+          placeholder_comment: 'Content',
+          label_image: 'Image',
+          label_video: 'Video',
+          reply: 'Reply',
+          reply_placeholder: 'Write a reply...',
+          label_video: 'Video',
+          label_topic: 'Topic',
+          topic_select_placeholder: '-- Select topic --',
+          topics: ['Chatroom','Weebs','Music','Movies','History','News','Food','Games','Arts','Homework'],
+          btn_post: 'Sheet',
+          btn_refresh: 'Refresh',
+          profile_title: 'Profile',
+          profile_mode: 'Mode',
+          profile_mode_markdown: 'Markdown',
+          profile_mode_html: 'HTML (scripts disabled)',
+          profile_placeholder: 'Write your bio here. Markdown or HTML (scripts disabled).',
+          label_avatar: 'Avatar',
+          btn_save: 'Save',
+          btn_preview: 'Preview',
+          btn_clear: 'Clear',
+          post_anonymous_note: 'Note: Sheets are anonymous.',
+          dm_title: 'Direct Messages (DM)',
+          dm_from_label: 'From (your username):',
+          dm_to_label: 'To (recipient username):',
+          dm_message_label: 'Message',
+          dm_attach_label: 'Attachment',
+          dm_send_btn: 'Send',
+          dm_clear_btn: 'Clear',
+          dm_inbox_title: 'Inbox',
+          dm_inbox_placeholder: 'Enter username to view inbox',
+          dm_inbox_fetch: 'View',
+          dm_placeholder_from: 'Your username',
+          dm_placeholder_to: 'Recipient username',
+          dm_placeholder_message: 'Message body',
+          dm_sent_ok: 'Message sent',
+          dm_send_failed: 'Could not send message',
+          footer_official: 'Official site'
+        }
+      };
+
+      function t(key){ try{ const lang = localStorage.getItem(LANG_KEY) || (navigator.language && navigator.language.startsWith('en') ? 'en' : 'vi'); return (translations[lang] && translations[lang][key]) || translations['vi'][key] || key; }catch(e){ return key; } }
+
+      // Apply language to all elements that have data-i18n
+      function applyLang(lang){ try{ localStorage.setItem(LANG_KEY, lang);
+        // replace textContent for nodes marked data-i18n
+        document.querySelectorAll('[data-i18n]').forEach(el=>{ const k = el.getAttribute('data-i18n'); if (k && translations[lang] && translations[lang][k]) el.textContent = translations[lang][k]; });
+        // set placeholders for inputs/textarea with data-i18n-placeholder
+        document.querySelectorAll('[data-i18n-placeholder]').forEach(el=>{ const key = el.getAttribute('data-i18n-placeholder'); if (key && translations[lang] && translations[lang][key]) el.placeholder = translations[lang][key]; });
+        // update theme select option labels
+        const themeSelect = document.getElementById('themeSelect'); if (themeSelect){ const optSys = themeSelect.querySelector('option[value=system]'); const optL = themeSelect.querySelector('option[value=light]'); const optD = themeSelect.querySelector('option[value=dark]'); if (optSys) optSys.textContent = translations[lang].theme_system || optSys.textContent; if (optL) optL.textContent = translations[lang].theme_light || optL.textContent; if (optD) optD.textContent = translations[lang].theme_dark || optD.textContent; }
+        // update document title if available
+        if (translations[lang] && translations[lang].page_title) document.title = translations[lang].page_title;
+        // re-render topics and sidebar so labels update
+        try{ renderTopicSelect(); renderSidebar(); }catch(e){}
+      }catch(e){ console.error('applyLang error', e); } }
+
+      // Theme application logic
+      function applyThemeChoice(choice){ try{
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const root = document.documentElement;
+        if (choice === 'system'){
+          if (prefersDark) root.classList.add('dark'); else root.classList.remove('dark');
+        } else if (choice === 'dark'){
+          root.classList.add('dark');
+        } else {
+          root.classList.remove('dark');
+        }
+      }catch(e){ console.error('applyThemeChoice', e); } }
+
+      // Initialize theme and language selects
+      (function initThemeAndLang(){ try{
+        const themeSelect = document.getElementById('themeSelect');
+        const langSelect = document.getElementById('langSelect');
+        const savedTheme = localStorage.getItem(THEME_KEY) || 'system';
+        const savedLang = localStorage.getItem(LANG_KEY) || (navigator.language && navigator.language.startsWith('en') ? 'en' : 'vi');
+        if (themeSelect){ themeSelect.value = savedTheme; applyThemeChoice(savedTheme); themeSelect.addEventListener('change', (e)=>{ localStorage.setItem(THEME_KEY, e.target.value); applyThemeChoice(e.target.value); });
+          // respond to system changes when user selected 'system'
+          if (window.matchMedia){ const mq = window.matchMedia('(prefers-color-scheme: dark)'); mq.addEventListener && mq.addEventListener('change', ()=>{ const cur = localStorage.getItem(THEME_KEY) || 'system'; if (cur === 'system') applyThemeChoice('system'); }); }
+        }
+        if (langSelect){ langSelect.value = savedLang; applyLang(savedLang); langSelect.addEventListener('change', (e)=>{ applyLang(e.target.value); }); }
+      }catch(e){ console.error('initThemeAndLang', e); } })();
+
+      function escapeHtml(s){
+        if(!s) return '';
+        return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      }
+
+      function renderSidebar(){
+        const box = document.getElementById('sidebar-list');
+        if (!box) return;
+        box.innerHTML = '';
+        const ul = document.createElement('ul');
+        ul.style.listStyle = 'none'; ul.style.padding = '0';
+        const lang = localStorage.getItem(LANG_KEY) || (navigator.language && navigator.language.startsWith('en') ? 'en' : 'vi');
+        const labels = (translations[lang] && translations[lang].topics) || TOPICS;
+        TOPICS.forEach((t, idx) => {
+          const li = document.createElement('li');
+          const a = document.createElement('a');
+          a.href = '#'; a.textContent = labels[idx] || t;
+          a.dataset.role = 'topic';
+          a.dataset.val = t;
+          a.style.display = 'inline-block'; a.style.padding = '6px 8px'; a.style.borderRadius = '4px'; a.style.margin = '4px 0';
+          a.style.color = '#0366d6';
+          a.onclick = (ev)=>{ ev.preventDefault(); selectTopic(t); };
+          li.appendChild(a); ul.appendChild(li);
+        });
+        box.appendChild(ul);
+        updateActiveTopicUI();
+      }
+
+      function renderTopicSelect(){
+        const sel = document.getElementById('topicSelect');
+        if (!sel) return;
+        sel.innerHTML = '';
+        const lang = localStorage.getItem(LANG_KEY) || (navigator.language && navigator.language.startsWith('en') ? 'en' : 'vi');
+        const labels = (translations[lang] && translations[lang].topics) || TOPICS;
+        const placeholder = (translations[lang] && translations[lang].topic_select_placeholder) || '-- Select --';
+        const opt0 = document.createElement('option'); opt0.value = ''; opt0.textContent = placeholder; sel.appendChild(opt0);
+        TOPICS.forEach((t, idx) => {
+          const o = document.createElement('option'); o.value = t; o.textContent = labels[idx] || t; sel.appendChild(o);
+        });
+        // Preselect the active topic (default Chatroom)
+        try{ sel.value = activeTopic; }catch(e){}
+      }
+
+      // Return display label for a topic based on current language (translates for English users)
+      function labelForTopic(topic){
+        if (!topic) return '';
+        const lang = localStorage.getItem(LANG_KEY) || (navigator.language && navigator.language.startsWith('en') ? 'en' : 'vi');
+        // find index in TOPICS by internal value
+        const idx = TOPICS.indexOf(topic);
+        if (idx === -1) return topic; // unknown topic, return as-is
+        const labels = (translations[lang] && translations[lang].topics) || TOPICS;
+        return labels[idx] || topic;
+      }
+
+      function selectTopic(t){
+        activeTopic = t || TOPICS[0];
+        updateActiveTopicUI();
+        fetchPosts();
+      }
+
+      function updateActiveTopicUI(){
+        const box = document.getElementById('sidebar-list');
+        if (!box) return;
+        Array.from(box.querySelectorAll('a[data-role="topic"]')).forEach(a=>{
+          const val = a.dataset.val || a.textContent;
+          if (val === activeTopic){ a.style.background='#0366d6'; a.style.color='#fff'; }
+          else { a.style.background='transparent'; a.style.color='#0366d6'; }
+        });
+      }
+
+      // Fetch posts from server if available, merge with local posts saved in localStorage
+      async function fetchPosts(){
+        const container = document.getElementById('posts');
+        if (!container) return;
+        container.innerHTML = '';
+        let serverPosts = [];
+        let offline = false;
+        try{
+          const url = '/api/posts' + (activeTopic ? ('?topic=' + encodeURIComponent(activeTopic)) : '');
+          const res = await fetch(url);
+          if (res.ok) serverPosts = await res.json(); else { console.warn('GET /api/posts returned', res.status); offline = true; }
+        }catch(e){ console.warn('Could not reach server /api/posts', e && e.message); offline = true; }
+
+    const local = readLocalPosts();
+  if (offline) showStatus(t('server_offline')); else showStatus('');
+
+    // Only include local posts that match the currently activeTopic to avoid mixing topics
+    const filteredLocal = (local || []).filter(lp => {
+      try{ if (!activeTopic) return true; return String(lp.topic || TOPICS[0]) === String(activeTopic); }catch(e){ return false; }
+    });
+
+    const posts = (serverPosts || []).concat(filteredLocal || []);
+        posts.sort((a,b) => (b.ts||0) - (a.ts||0));
+
+        posts.forEach(p => {
+          const el = document.createElement('div'); el.className = 'post';
+          const time = p.ts ? new Date(p.ts).toLocaleString() : '(local)';
+          // translate topic label for English users
+          let displayTopic = p.topic ? labelForTopic(p.topic) : '';
+          // main post content
+          const inner = document.createElement('div');
+          inner.innerHTML = `<div class="meta"><strong>${escapeHtml(p.name)}</strong> — ${time}` + (displayTopic ? ` — <em>${escapeHtml(displayTopic)}</em>` : '') + `</div><div>${escapeHtml(p.comment)}</div>`;
+          el.appendChild(inner);
+          // media for post
+          if (p.image){ const img = document.createElement('img'); img.src = p.image; img.alt = 'uploaded image'; img.style.marginTop='8px'; el.appendChild(img); }
+          if (p.video){
+            const vid = document.createElement('video');
+            vid.src = p.video; vid.controls = true; vid.style.maxWidth = '360px'; vid.style.display = 'block'; vid.style.marginTop = '8px';
+            // diagnostics: log load/error events to help debug playback issues
+            vid.addEventListener('loadedmetadata', ()=>{ console.log('Video metadata loaded for', p.video); });
+            vid.addEventListener('canplay', ()=>{ console.log('Video can play', p.video); });
+            vid.addEventListener('error', async (e)=>{ console.error('Video element error for', p.video, e); showStatus('Video failed to load: check console for details');
+              try{
+                // Attempt a HEAD request to inspect headers/status
+                const head = await fetch(p.video, { method:'HEAD' });
+                console.log('HEAD', p.video, head.status, Array.from(head.headers.entries()));
+              }catch(err){ console.warn('HEAD request failed for', p.video, err && err.message); }
+            });
+            el.appendChild(vid);
+          }
+
+          // render replies if any
+          if (Array.isArray(p.replies) && p.replies.length){
+            const repliesWrap = document.createElement('div'); repliesWrap.style.marginTop='10px'; repliesWrap.style.paddingLeft='12px'; repliesWrap.style.borderLeft='2px solid var(--border)';
+            p.replies.forEach(r=>{
+              const rEl = document.createElement('div'); rEl.style.marginBottom='8px';
+              const rTime = r.ts ? new Date(r.ts).toLocaleString() : '(local)';
+              rEl.innerHTML = `<div style="font-size:13px;color:var(--muted)"><strong>${escapeHtml(r.name)}</strong> — ${rTime}</div><div style="margin-top:4px">${escapeHtml(r.comment)}</div>`;
+              if (r.image){ const ri = document.createElement('img'); ri.src = r.image; ri.alt='reply image'; ri.style.maxWidth='300px'; ri.style.display='block'; ri.style.marginTop='6px'; rEl.appendChild(ri); }
+              if (r.video){ const rv = document.createElement('video'); rv.src = r.video; rv.controls = true; rv.style.maxWidth='300px'; rv.style.display='block'; rv.style.marginTop='6px'; rEl.appendChild(rv); }
+              repliesWrap.appendChild(rEl);
+            });
+            el.appendChild(repliesWrap);
+          }
+
+          // reply button and small form (only for server posts)
+          const allowReply = !(String(p.id).startsWith('local-'));
+            // Voting UI (likes/dislikes)
+            const voteWrap = document.createElement('div'); voteWrap.style.marginTop='6px'; voteWrap.style.display='flex'; voteWrap.style.gap='8px';
+            const likeBtn = document.createElement('button'); likeBtn.className='btn'; likeBtn.textContent = '👍 ' + ((p.meta && p.meta.likes) ? p.meta.likes : 0);
+            const dislikeBtn = document.createElement('button'); dislikeBtn.className='btn'; dislikeBtn.textContent = '👎 ' + ((p.meta && p.meta.dislikes) ? p.meta.dislikes : 0);
+            voteWrap.appendChild(likeBtn); voteWrap.appendChild(dislikeBtn);
+            el.appendChild(voteWrap);
+
+            // Vote handling
+            async function sendVote(delta){
+              try{
+                // optimistic update
+                if (!p.meta) p.meta = { votes:0, likes:0, dislikes:0 };
+                if (delta === 1){ p.meta.likes = (p.meta.likes||0) + 1; p.meta.votes = (p.meta.votes||0) + 1; }
+                else { p.meta.dislikes = (p.meta.dislikes||0) + 1; p.meta.votes = (p.meta.votes||0) - 1; }
+                likeBtn.textContent = '👍 ' + (p.meta.likes||0);
+                dislikeBtn.textContent = '👎 ' + (p.meta.dislikes||0);
+                const res = await fetch('/api/vote', { method:'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ postId: p.id, delta }) });
+                const txt = await res.text(); let data; try{ data = JSON.parse(txt); }catch(e){ data = null; }
+                if (!res.ok){ console.error('Vote failed', res.status, txt); alert('Vote failed'); }
+                else if (data && data.removed){ // server removed post due to bad score
+                  await fetchPosts(); // refresh list
+                } else if (data && data.meta){ p.meta = data.meta; likeBtn.textContent = '👍 ' + (p.meta.likes||0); dislikeBtn.textContent = '👎 ' + (p.meta.dislikes||0); }
+              }catch(e){ console.error('Vote error', e); alert('Network error'); }
+            }
+            likeBtn.addEventListener('click', ()=> sendVote(1));
+            dislikeBtn.addEventListener('click', ()=> sendVote(-1));
+            // Delete button for post owners: shown when client has stored delete token
+            const deleteWrap = document.createElement('div'); deleteWrap.style.marginTop='6px';
+            const tokensMap = readDeleteTokens();
+            const myToken = tokensMap && tokensMap[p.id] ? tokensMap[p.id] : null;
+            if (myToken || String(p.id).startsWith('local-')){
+              const delBtn = document.createElement('button'); delBtn.className='btn'; delBtn.textContent = 'Delete';
+              delBtn.style.marginLeft = '6px';
+              delBtn.addEventListener('click', async ()=>{
+                if (String(p.id).startsWith('local-')){
+                  // remove local post
+                  const local = readLocalPosts().filter(lp=>String(lp.id)!==String(p.id)); writeLocalPosts(local); await fetchPosts(); return;
+                }
+                if (!confirm('Delete this sheet? This cannot be undone.')) return;
+                try{
+                  const res = await fetch('/api/delete', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ postId: p.id, token: myToken }) });
+                  const j = await res.json();
+                  if (!res.ok) throw new Error(j && j.error ? j.error : 'Delete failed');
+                  // clear our locally stored token for this post
+                  try{ clearDeleteToken(p.id); }catch(e){}
+                  await fetchPosts();
+                }catch(e){ alert('Delete failed: '+(e && e.message)); }
+              });
+              deleteWrap.appendChild(delBtn);
+            }
+            el.appendChild(deleteWrap);
+          const replyBar = document.createElement('div'); replyBar.style.marginTop='8px';
+          const replyBtn = document.createElement('button'); replyBtn.className='btn'; replyBtn.textContent = (translations[localStorage.getItem(LANG_KEY)||'vi'] && translations[localStorage.getItem(LANG_KEY)||'vi'].reply) || 'Reply';
+          replyBar.appendChild(replyBtn);
+          el.appendChild(replyBar);
+
+          const replyForm = document.createElement('form'); replyForm.style.marginTop='8px'; replyForm.style.display='none';
+          const ta = document.createElement('textarea'); ta.rows=2; ta.style.width='100%'; ta.placeholder = (translations[localStorage.getItem(LANG_KEY)||'vi'] && translations[localStorage.getItem(LANG_KEY)||'vi'].reply_placeholder) || 'Reply...';
+          const fileInput = document.createElement('input'); fileInput.type='file'; fileInput.name='image'; fileInput.accept='image/*'; fileInput.style.marginTop='6px';
+          const videoInput = document.createElement('input'); videoInput.type='file'; videoInput.name='video'; videoInput.accept='video/*'; videoInput.style.marginTop='6px';
+          const submitBtn = document.createElement('button'); submitBtn.type='submit'; submitBtn.className='btn'; submitBtn.style.marginTop='6px'; submitBtn.textContent = (translations[localStorage.getItem(LANG_KEY)||'vi'] && translations[localStorage.getItem(LANG_KEY)||'vi'].reply) || 'Reply';
+          if (!allowReply){ const note = document.createElement('div'); note.style.color='var(--muted)'; note.style.fontSize='13px'; note.textContent = 'Replies require server-saved post.'; replyForm.appendChild(note); }
+          replyForm.appendChild(ta); replyForm.appendChild(fileInput); replyForm.appendChild(videoInput); replyForm.appendChild(submitBtn);
+          el.appendChild(replyForm);
+
+          // allow the reply form to open for both server and local posts; submission will handle local vs server behavior
+          replyBtn.addEventListener('click', ()=>{ replyForm.style.display = (replyForm.style.display === 'none') ? 'block' : 'none'; ta.focus(); });
+
+          // Reply form submission for this post
+          replyForm.addEventListener('submit', async (ev) => {
+            ev.preventDefault();
+            submitBtn.disabled = true;
+            try{
+              const bd = new FormData();
+              bd.append('postId', p.id);
+              bd.append('comment', ta.value || '');
+              if (fileInput.files && fileInput.files[0]) bd.append('image', fileInput.files[0]);
+              if (videoInput.files && videoInput.files[0]) bd.append('video', videoInput.files[0]);
+              const resp = await fetch('/api/reply', { method:'POST', body: bd });
+              const txt = await resp.text();
+              let data; try{ data = JSON.parse(txt); }catch(e){ data = { ok:false, error: txt || null }; }
+              if (resp.ok && data && data.ok){ ta.value=''; fileInput.value=''; videoInput.value=''; replyForm.style.display='none'; await fetchPosts(); }
+              else { const msg = (data && data.error) || txt || `HTTP ${resp.status}`; alert('Reply failed: '+msg); }
+            }catch(e){ alert('Network error: '+(e && e.message)); }
+            submitBtn.disabled = false;
+          });
+
+          container.appendChild(el);
+        });
+      }
+
+      // safe wiring for post form submit
+      const postForm = document.getElementById('postForm');
+      if (postForm) {
+        postForm.addEventListener('submit', async (ev)=>{
+          ev.preventDefault();
+          const form = ev.target; const fd = new FormData(form);
+          const btn = form.querySelector('button[type=submit]'); if (btn) btn.disabled = true;
+          const name = form.name && form.name.value ? form.name.value : 'Anonymous';
+          const comment = form.comment && form.comment.value ? form.comment.value : '';
+          const topic = form.topic && form.topic.value ? form.topic.value : '';
+          // Validate topic selection to avoid mixing topics
+          if (!topic || TOPICS.indexOf(topic) === -1){
+              alert('Please choose a valid topic before posting.');
+              if (btn) btn.disabled = false;
+              return;
+            }
+          const fileInput = form.querySelector('input[type=file][name=image]');
+          const file = fileInput && fileInput.files && fileInput.files[0] ? fileInput.files[0] : null;
+
+          try{
+            const res = await fetch('/api/post', { method: 'POST', body: fd });
+            const text = await res.text(); console.log('POST /api/post', res.status, res.statusText, 'len', (text||'').length);
+            let data; try { data = JSON.parse(text); } catch (e){ data = { ok:false, error: text || null }; }
+            if (res.ok && data && data.ok){
+              // if server returned a delete token for this post, save it locally so the poster can delete later
+              try{ if (data.post && data.post.deleteToken){ saveDeleteToken(data.post.id, data.post.deleteToken); } }catch(e){}
+              form.reset(); await fetchPosts(); }
+            else {
+              const msg = (data && data.error) ? data.error : (text ? text : `HTTP ${res.status} ${res.statusText}`);
+              console.error('Upload failed:', { status: res.status, body: text });
+              const useLocal = confirm('Upload failed: ' + msg + '\n\nSave locally?');
+              if (useLocal){ await saveLocalPost({ name, comment, file, topic }); form.reset(); await fetchPosts(); } else { alert('Post not saved.'); }
+            }
+          }catch(e){
+            console.warn('Network error when posting, fallback to local save:', e && e.message);
+            const useLocal = confirm('Network error: ' + (e && e.message) + '\n\nSave locally?');
+            if (useLocal){ await saveLocalPost({ name, comment, file, topic }); form.reset(); await fetchPosts(); }
+          } finally { if (btn) btn.disabled = false; }
+        });
+      } else {
+        console.warn('postForm element not found — submit disabled');
+      }
+
+      // localStorage helpers
+  function readLocalPosts(){ try{ const raw = localStorage.getItem('auriv_local_posts'); return raw ? JSON.parse(raw) : []; }catch(e){ return []; } }
+  function writeLocalPosts(arr){ try{ localStorage.setItem('auriv_local_posts', JSON.stringify(arr)); }catch(e){ console.error('Could not write local posts', e); } }
+    // per-post delete tokens stored locally so posters can delete their own posts
+    function readDeleteTokens(){ try{ const raw = localStorage.getItem('auriv_delete_tokens'); return raw ? JSON.parse(raw) : {}; }catch(e){ return {}; } }
+    function writeDeleteTokens(obj){ try{ localStorage.setItem('auriv_delete_tokens', JSON.stringify(obj)); }catch(e){ console.error('Could not write delete tokens', e); } }
+    function saveDeleteToken(postId, token){ try{ const m = readDeleteTokens(); m[postId] = token; writeDeleteTokens(m); }catch(e){} }
+    function clearDeleteToken(postId){ try{ const m = readDeleteTokens(); delete m[postId]; writeDeleteTokens(m); }catch(e){} }
+      async function saveLocalPost({ name='Anonymous', comment='', file=null, topic='' }){
+        let image=null; if (file){ try{ image = await readFileAsDataURL(file); }catch(e){ console.warn('Could not read file', e); } }
+        const posts = readLocalPosts(); const post = { id:'local-'+Date.now(), name:String(name).slice(0,80), comment:String(comment).slice(0,2000), topic:String(topic).slice(0,80), image, ts: Date.now() };
+  posts.push(post); writeLocalPosts(posts); showStatus(t('saved_local'));
+      }
+      function readFileAsDataURL(file){ return new Promise((resolve,reject)=>{ const r=new FileReader(); r.onload=()=>resolve(r.result); r.onerror=reject; r.readAsDataURL(file); }); }
+
+      function showStatus(msg){ const el=document.getElementById('status'); if (!el) return; el.textContent = msg || ''; }
+
+      // Profile composer helpers
+  const PROFILE_KEY = 'auriv_profile_v1';
+      function sanitizeHTML(html){
+        // Simple sanitizer: remove <script> tags and on* attributes
+        return html.replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, '').replace(/ on[\w-]+=\"[\s\S]*?\"/gi, '');
+      }
+      function renderMarkdown(md){
+        // Very small markdown -> HTML (supports headings, bold, italics, links, line breaks)
+        let out = md.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+        out = out.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>');
+        out = out.replace(/\*(.*?)\*/g,'<em>$1</em>');
+        out = out.replace(/\[(.*?)\]\((.*?)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
+        out = out.replace(/^### (.*$)/gim,'<h3>$1</h3>');
+        out = out.replace(/^## (.*$)/gim,'<h2>$1</h2>');
+        out = out.replace(/^# (.*$)/gim,'<h1>$1</h1>');
+        out = out.replace(/\n/g,'<br />');
+        return out;
+      }
+
+      function loadProfile(){ try{ const raw = localStorage.getItem(PROFILE_KEY); return raw ? JSON.parse(raw) : null; }catch(e){ return null; } }
+      function saveProfile(obj){ try{ localStorage.setItem(PROFILE_KEY, JSON.stringify(obj)); }catch(e){ console.error('Could not save profile', e); } }
+      function clearProfile(){ try{ localStorage.removeItem(PROFILE_KEY); }catch(e){} }
+
+      function showSavedBio(){ const box = document.getElementById('savedBio'); if (!box) return; const p = loadProfile(); if (!p){ box.style.display='none'; return; } let html=''; if (p.mode==='markdown') html = renderMarkdown(p.content); else html = sanitizeHTML(p.content); box.innerHTML = html; box.style.display='block'; }
+
+  // If profile has server avatar, show it above saved bio
+  function showAvatarIfAny(){ const p = loadProfile(); const box = document.getElementById('savedBio'); if (!p || !p.avatar || !box) return; const img = document.createElement('img'); img.src = p.avatar; img.alt = 'Avatar'; img.style.width='48px'; img.style.height='48px'; img.style.objectFit='cover'; img.style.borderRadius='50%'; img.style.marginRight='8px'; img.style.float='left'; box.insertBefore(img, box.firstChild); }
+
+
+      // Onboarding quiz logic (friendly retry)
+  const QUIZ_KEY = 'auriv_quiz_pass_v1';
+      function hasPassedQuiz(){ try{ return localStorage.getItem(QUIZ_KEY) === '1'; }catch(e){ return false; } }
+      function setPassedQuiz(){ try{ localStorage.setItem(QUIZ_KEY,'1'); }catch(e){} }
+
+      function openQuizModal(){ const m = document.getElementById('quizModal'); if (!m) return; m.style.display='flex'; m.setAttribute('aria-hidden','false'); }
+      function closeQuizModal(){ const m = document.getElementById('quizModal'); if (!m) return; m.style.display='none'; m.setAttribute('aria-hidden','true'); }
+
+      function initQuiz(){
+        const opt1 = document.getElementById('quizOpt1');
+        const opt2 = document.getElementById('quizOpt2');
+        const msg = document.getElementById('quizMsg');
+        const close = document.getElementById('quizClose');
+        if (!opt1 || !opt2 || !msg) return;
+
+        opt1.addEventListener('click', ()=>{
+          // correct
+          setPassedQuiz();
+          closeQuizModal();
+          showStatus(t('quiz_welcome'));
+        });
+
+        opt2.addEventListener('click', ()=>{
+          // wrong (friendly)
+          msg.textContent = t('quiz_wrong');
+        });
+
+        if (close) close.addEventListener('click', ()=>{
+          // Do not allow closing to bypass quiz; show polite message
+          msg.textContent = t('quiz_must_answer');
+        });
+      }
+
+      // wire refresh button and init
+      const refreshBtn = document.getElementById('refreshBtn'); if (refreshBtn) refreshBtn.addEventListener('click', fetchPosts);
+      renderSidebar();
+  // fetch member count and poll
+  async function fetchMemberCount(){ try{ const res = await fetch('/api/members'); if (!res.ok) return; const j = await res.json(); if (j && j.ok){ const el = document.getElementById('memberCount'); if (el) el.textContent = 'Members: ' + (j.totalMembers || 0); } }catch(e){} }
+  fetchMemberCount(); setInterval(fetchMemberCount, 60*1000);
+      // profile composer wiring
+      const profileInput = document.getElementById('profileInput');
+      const profileSave = document.getElementById('profileSave');
+      const profilePreviewBtn = document.getElementById('profilePreviewBtn');
+      const profilePreview = document.getElementById('profilePreview');
+      const profileMode = document.getElementById('profileMode');
+      const profileClear = document.getElementById('profileClear');
+        if (profileInput && profileSave && profilePreview && profileMode){
+        // load existing
+        const existing = loadProfile(); if (existing){ profileInput.value = existing.content || ''; profileMode.value = existing.mode || 'markdown'; }
+        profileSave.addEventListener('click', async ()=>{
+          const fileInput = document.getElementById('profileAvatar');
+          const file = fileInput && fileInput.files && fileInput.files[0] ? fileInput.files[0] : null;
+          // Try to save to server first
+          try{
+            const fd = new FormData();
+            fd.append('mode', profileMode.value);
+            fd.append('content', profileInput.value || '');
+            if (file) fd.append('avatar', file);
+            const res = await fetch('/api/profile', { method: 'POST', body: fd });
+            if (res.ok){ const data = await res.json(); if (data && data.ok && data.profile){ const obj = { mode: data.profile.mode, content: data.profile.content, avatar: data.profile.avatar, serverId: data.id }; saveProfile(obj); showSavedBio(); showStatus(t('profile_saved_server')); return; } }
+            // fallback to local save if server did not return ok
+          }catch(e){ console.warn('Could not save profile to server, falling back to localStorage', e); }
+          const obj = { mode: profileMode.value, content: profileInput.value };
+          saveProfile(obj); showSavedBio(); showStatus(t('profile_saved_local'));
+        });
+        profilePreviewBtn.addEventListener('click', ()=>{
+          if (profileMode.value === 'markdown') profilePreview.innerHTML = renderMarkdown(profileInput.value || ''); else profilePreview.innerHTML = sanitizeHTML(profileInput.value || '');
+        });
+  profileClear.addEventListener('click', ()=>{ profileInput.value=''; profilePreview.innerHTML=''; clearProfile(); showSavedBio(); showStatus(t('profile_cleared')); });
+      }
+  showSavedBio();
+  showAvatarIfAny();
+      // DM wiring: send and inbox functions
+      async function clearDMForm(){ try{ const f = document.getElementById('dmFrom'); const t = document.getElementById('dmTo'); const m = document.getElementById('dmMessage'); const a = document.getElementById('dmAttachment'); if (f) f.value=''; if (t) t.value=''; if (m) m.value=''; if (a) a.value=''; }catch(e){} }
+
+      async function sendDM(){
+        const from = (document.getElementById('dmFrom') || {}).value || '';
+        const to = (document.getElementById('dmTo') || {}).value || '';
+        const message = (document.getElementById('dmMessage') || {}).value || '';
+        const attachInput = document.getElementById('dmAttachment');
+        const file = attachInput && attachInput.files && attachInput.files[0] ? attachInput.files[0] : null;
+        if (!from || !to || !message){ alert(t('dm_inbox_placeholder') || 'Please fill from/to/message'); return; }
+        try{
+          const fd = new FormData(); fd.append('from', from); fd.append('to', to); fd.append('message', message); if (file) fd.append('attachment', file);
+          const res = await fetch('/api/dm', { method:'POST', body: fd });
+          if (res.ok){ const data = await res.json(); if (data && data.ok){ showStatus(t('dm_sent_ok')); clearDMForm(); return; } }
+          const txt = await res.text(); console.error('DM send failed', res.status, txt);
+          showStatus(t('dm_send_failed'));
+        }catch(e){ console.error('DM send error', e); showStatus(t('dm_send_failed')); }
+      }
+
+      async function fetchInboxFor(user){
+        if (!user) { alert(t('dm_inbox_placeholder') || 'Enter username'); return; }
+        try{
+          const url = '/api/dm?user=' + encodeURIComponent(user);
+          const res = await fetch(url);
+          if (!res.ok){ showStatus('Inbox fetch failed'); return; }
+          const list = await res.json(); renderInbox(list);
+        }catch(e){ console.error('Inbox fetch error', e); showStatus('Inbox fetch failed'); }
+      }
+
+      function renderInbox(list){ const box = document.getElementById('inboxList'); if (!box) return; box.innerHTML=''; if (!list || !list.length){ box.innerHTML = '<div style="color:#666">(No messages)</div>'; return; } list.forEach(m=>{ const el = document.createElement('div'); el.style.borderBottom='1px solid #f0f0f0'; el.style.padding='6px 0'; el.innerHTML = `<div style="font-size:13px;color:#444"><strong>${escapeHtml(m.from)}</strong> → <strong>${escapeHtml(m.to)}</strong> <span style="color:var(--muted);font-size:12px">${new Date(m.ts).toLocaleString()}</span></div><div style="margin-top:6px">${escapeHtml(m.message)}</div>`; if (m.attachment){ const a = document.createElement('a'); a.href = m.attachment; a.target='_blank'; a.textContent='[attachment]'; a.style.display='block'; a.style.marginTop='6px'; el.appendChild(a); } box.appendChild(el); }); }
+
+      // Wire DM buttons
+      const dmSendBtn = document.getElementById('dmSend'); if (dmSendBtn) dmSendBtn.addEventListener('click', sendDM);
+      const dmClearBtn = document.getElementById('dmClear'); if (dmClearBtn) dmClearBtn.addEventListener('click', clearDMForm);
+      const inboxFetchBtn = document.getElementById('inboxFetch'); if (inboxFetchBtn) inboxFetchBtn.addEventListener('click', ()=>{ const u=document.getElementById('inboxUser'); fetchInboxFor(u && u.value ? u.value.trim() : ''); });
+      // show quiz if not passed
+      initQuiz();
+      if (!hasPassedQuiz()){
+        openQuizModal();
+      }
+      fetchPosts();
+    });
+  </script>
+</body>
+</html>
+

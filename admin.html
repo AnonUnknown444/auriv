@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Auriv Admin</title>
+  <style>
+    body{font-family:system-ui, -apple-system, Arial;padding:16px;max-width:1000px;margin:0 auto}
+    .col{display:flex;gap:16px}
+    textarea{width:100%;height:400px;font-family:monospace}
+    .hidden{display:none}
+    .btn{padding:8px 12px;border-radius:6px;border:1px solid #ccc;background:#f5f5f5}
+  </style>
+</head>
+<body>
+  <h1>Auriv Admin</h1>
+  <div id="status"></div>
+
+  <div id="auth">
+    <h2 id="authTitle">Sign up (first-time)</h2>
+    <div>
+      <label>Username: <input id="username" value="admin" /></label>
+    </div>
+    <div>
+      <label>Password: <input id="password" type="password" /></label>
+    </div>
+    <div style="margin-top:8px">
+      <button id="signupBtn" class="btn">Sign up</button>
+      <button id="loginBtn" class="btn">Log in</button>
+      <button id="modSignupBtn" class="btn">Create Moderator (admin only)</button>
+      <button id="modLoginBtn" class="btn">Moderator Log in</button>
+    </div>
+  </div>
+
+  <div id="editorArea" class="hidden">
+    <div style="margin-top:12px">
+      <button id="logoutBtn" class="btn">Log out</button>
+      <button id="refreshSiteBtn" class="btn">Reload site source</button>
+      <button id="saveSiteBtn" class="btn">Save site</button>
+    </div>
+    <div style="margin-top:12px" class="card">
+      <h3>Manage Sheets & Threads</h3>
+      <div style="margin-top:8px">
+        <button id="refreshPostsBtn" class="btn">Refresh sheets</button>
+      </div>
+      <div id="postsAdminList" style="margin-top:8px;max-height:300px;overflow:auto;border:1px solid #eee;padding:8px;background:#fff"></div>
+    </div>
+    <div style="margin-top:12px">
+      <textarea id="siteContent"></textarea>
+    </div>
+    <div id="editorMsg" style="color:green;margin-top:8px"></div>
+  </div>
+
+  <script>
+    const status = document.getElementById('status');
+    const authTitle = document.getElementById('authTitle');
+    const signupBtn = document.getElementById('signupBtn');
+    const loginBtn = document.getElementById('loginBtn');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const editorArea = document.getElementById('editorArea');
+    const siteContent = document.getElementById('siteContent');
+    const refreshSiteBtn = document.getElementById('refreshSiteBtn');
+    const saveSiteBtn = document.getElementById('saveSiteBtn');
+    const editorMsg = document.getElementById('editorMsg');
+
+    async function check(){
+      try{
+        const r = await fetchJson('/admin/check');
+        if (r && r.ok && r.json){ const j = r.json; if (j.ok){ if (j.admin) return showAdminEditor(); if (j.mod) return showModeratorPanel(); } }
+        showAuth();
+      }catch(e){ showAuth(); }
+    }
+
+    function showAuth(){
+      document.getElementById('auth').style.display='block';
+      editorArea.classList.add('hidden');
+      authTitle.textContent='Sign up (first-time) or Log in';
+      status.textContent='Not logged in';
+  // hide moderator-create by default unless admin
+  const modSignup = document.getElementById('modSignupBtn'); if (modSignup) modSignup.style.display='none';
+      // enable inputs
+      siteContent.style.display = 'block'; saveSiteBtn.style.display = 'inline-block'; refreshSiteBtn.style.display = 'inline-block';
+    }
+
+    function showAdminEditor(){
+      document.getElementById('auth').style.display='none';
+      editorArea.classList.remove('hidden');
+      status.textContent='Logged in as admin';
+      // admin can edit site and create mods
+      const modSignup = document.getElementById('modSignupBtn'); if (modSignup) modSignup.style.display='inline-block';
+      siteContent.style.display = 'block'; saveSiteBtn.style.display = 'inline-block'; refreshSiteBtn.style.display = 'inline-block';
+      loadSite(); loadAdminPosts();
+    }
+
+    function showModeratorPanel(){
+      document.getElementById('auth').style.display='none';
+      editorArea.classList.remove('hidden');
+      status.textContent='Logged in as moderator';
+      // moderators can manage posts but not edit the site or create mods
+      const modSignup = document.getElementById('modSignupBtn'); if (modSignup) modSignup.style.display='none';
+      // hide site editing controls for mods
+      siteContent.style.display = 'none'; saveSiteBtn.style.display = 'none'; refreshSiteBtn.style.display = 'none';
+      loadAdminPosts();
+    }
+
+    // helper: fetch JSON with graceful error handling. Sends cookies by default (same-origin)
+    async function fetchJson(path, opts){
+      try{
+        opts = Object.assign({ credentials: 'same-origin', headers: {} }, opts || {});
+        const res = await fetch(path, opts);
+        const status = res.status;
+        const text = await res.text();
+        if (!text) return { ok: false, status, text: '', raw: '' };
+        try{ const json = JSON.parse(text); return { ok: true, status, json }; }catch(e){ return { ok: false, status, text }; }
+      }catch(e){ return { ok:false, error: String(e && e.message ? e.message : e) }; }
+    }
+
+    signupBtn.addEventListener('click', async ()=>{
+      const username = document.getElementById('username').value;
+      const password = document.getElementById('password').value;
+      if (!password) return alert('Password required');
+      const r = await fetchJson('/admin/signup',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({username,password})});
+      if (r && r.ok && r.json && r.json.ok){ status.textContent='Signup successful — you are admin now.'; await check(); }
+      else { const msg = (r && r.json && r.json.error) || r.text || r.error || 'unknown'; alert('Signup failed: '+msg); }
+    });
+
+    loginBtn.addEventListener('click', async ()=>{
+      const password = document.getElementById('password').value;
+      if (!password) return alert('Password required');
+      const r = await fetchJson('/admin/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({password})});
+      if (r && r.ok && r.json && r.json.ok){ status.textContent='Login successful'; await check(); }
+      else { const msg = (r && r.json && r.json.error) || r.text || r.error || 'unknown'; alert('Login failed: '+msg); }
+    });
+
+    logoutBtn.addEventListener('click', async ()=>{
+      await fetchJson('/admin/logout',{method:'POST'});
+      status.textContent='Logged out'; showAuth();
+    });
+
+    // Moderator create/login
+    document.getElementById('modSignupBtn').addEventListener('click', async ()=>{
+      const username = document.getElementById('username').value;
+      const password = document.getElementById('password').value;
+      if (!username || !password) return alert('username & password required');
+      const r = await fetchJson('/admin/modsignup', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ username, password }) });
+      if (r && r.ok && r.json && r.json.ok) { alert('Moderator created'); } else { const msg = (r && r.json && r.json.error) || r.text || r.error || 'unknown'; alert('Create failed: '+msg); }
+    });
+
+    document.getElementById('modLoginBtn').addEventListener('click', async ()=>{
+      const username = document.getElementById('username').value;
+      const password = document.getElementById('password').value;
+      if (!username || !password) return alert('username & password required');
+      const r = await fetchJson('/admin/modlogin', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ username, password }) });
+      if (r && r.ok && r.json && r.json.ok) { status.textContent='Moderator login successful'; await check(); } else { const msg = (r && r.json && r.json.error) || r.text || r.error || 'unknown'; alert('Login failed: '+msg); }
+    });
+
+    // Posts admin list
+  async function loadAdminPosts(){ const box = document.getElementById('postsAdminList'); box.innerHTML=''; try{ const res = await fetch('/api/posts'); if (!res.ok) return box.innerHTML='Could not load posts'; const list = await res.json(); if (!Array.isArray(list)) return; list.forEach(p=>{ const el = document.createElement('div'); el.style.padding='8px'; el.style.borderBottom='1px solid #f0f0f0'; el.innerHTML = `<div style="font-size:13px"><strong>${p.name}</strong> — ${new Date(p.ts).toLocaleString()} — <em>${p.topic||''}</em></div><div style="margin-top:6px">${(p.comment||'').slice(0,200)}</div>`; const btn = document.createElement('button'); btn.textContent='Delete Sheet'; btn.className='btn'; btn.style.marginTop='6px'; btn.addEventListener('click', async ()=>{ if (!confirm('Delete sheet?')) return; const r = await fetchJson('/admin/delete-post',{ method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ id: p.id }) }); if (r && r.ok && r.json && r.json.ok){ loadAdminPosts(); } else { const msg = (r && r.json && r.json.error) || r.text || r.error || 'unknown'; alert('Delete failed: '+msg); } }); el.appendChild(btn); box.appendChild(el); }); }catch(e){ box.innerHTML='Error: '+e.message; } }
+    document.getElementById('refreshPostsBtn').addEventListener('click', loadAdminPosts);
+
+    async function loadSite(){
+      editorMsg.textContent='';
+      try{
+        const r = await fetchJson('/admin/site');
+        if (r && r.ok && r.json && r.json.ok){ siteContent.value = r.json.content; } else { const msg = (r && r.json && r.json.error) || r.text || r.error || 'Could not load site'; alert('Could not load site: '+msg); }
+      }catch(e){ alert('Error loading site: '+e.message); }
+    }
+    refreshSiteBtn.addEventListener('click', loadSite);
+
+    saveSiteBtn.addEventListener('click', async ()=>{
+      const content = siteContent.value;
+      const r = await fetchJson('/admin/save-site',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({content})});
+      if (r && r.ok && r.json && r.json.ok){ editorMsg.textContent='Saved successfully.'; setTimeout(()=>editorMsg.textContent='',3000); } else { const msg = (r && r.json && r.json.error) || r.text || r.error || 'unknown'; alert('Save failed: '+msg); }
+    });
+
+    check();
+  </script>
+</body>
+</html>
